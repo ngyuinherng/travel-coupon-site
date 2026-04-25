@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TravelPass - Premium Coupons for Travelers</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        'sans': ['Plus Jakarta Sans', 'sans-serif'],
+                        'display': ['Space Grotesk', 'sans-serif'],
+                    },
+                    colors: {
+                        'cream': '#FDFBF7',
+                        'sage': '#8B9A7D',
+                        'espresso': '#2C2416',
+                        'gold': '#C4A052',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        * {
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background-color: #FDFBF7;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+
+        .noise-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 100;
+            opacity: 0.03;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' fill='url(%23noiseFilter)'/%3E%3C/svg%3E");
+        }
+
+        .double-bezel {
+            background: rgba(255, 255, 255, 0.6);
+            border: 1px solid rgba(255, 255, 255, 0.8);
+            box-shadow:
+                0 4px 24px -1px rgba(0, 0, 0, 0.04),
+                0 1px 1px rgba(0, 0, 0, 0.02),
+                inset 0 1px 1px rgba(255, 255, 255, 0.9);
+        }
+
+        .double-bezel-dark {
+            background: rgba(44, 36, 22, 0.8);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow:
+                0 8px 32px -2px rgba(0, 0, 0, 0.2),
+                inset 0 1px 1px rgba(255, 255, 255, 0.05);
+        }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+        }
+
+        .fluid-transition {
+            transition: all 700ms cubic-bezier(0.32, 0.72, 0, 1);
+        }
+
+        .magnetic-btn {
+            transition: transform 200ms cubic-bezier(0.32, 0.72, 0, 1);
+        }
+
+        .magnetic-btn:hover {
+            transform: scale(0.97);
+        }
+
+        .magnetic-btn .btn-icon {
+            transition: transform 300ms cubic-bezier(0.32, 0.72, 0, 1);
+        }
+
+        .magnetic-btn:hover .btn-icon {
+            transform: translate(2px, -2px) scale(1.1);
+        }
+
+        .fade-up {
+            opacity: 0;
+            transform: translateY(40px);
+            filter: blur(8px);
+            transition: all 800ms cubic-bezier(0.32, 0.72, 0, 1);
+        }
+
+        .fade-up.visible {
+            opacity: 1;
+            transform: translateY(0);
+            filter: blur(0);
+        }
+
+        .stagger-1 { transition-delay: 100ms; }
+        .stagger-2 { transition-delay: 200ms; }
+        .stagger-3 { transition-delay: 300ms; }
+        .stagger-4 { transition-delay: 400ms; }
+        .stagger-5 { transition-delay: 500ms; }
+
+        .eyebrow-tag {
+            font-size: 10px;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            font-weight: 500;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .float-animation {
+            animation: float 6s ease-in-out infinite;
+        }
+
+        .bento-grid {
+            display: grid;
+            grid-template-columns: repeat(12, 1fr);
+            grid-template-rows: auto;
+            gap: 20px;
+        }
+
+        @media (max-width: 768px) {
+            .bento-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .scroll-container {
+            scrollbar-width: none;
+            -ms-overflow-style: none;
+        }
+
+        .scroll-container::-webkit-scrollbar {
+            display: none;
+        }
+
+        .discount-badge {
+            background: linear-gradient(135deg, #C4A052 0%, #D4B866 100%);
+        }
+    </style>
+</head>
+<body class="overflow-x-hidden">
+    <div class="noise-overlay"></div>
+
+    <!-- Floating Navbar -->
+    <nav class="fixed top-0 left-0 right-0 z-50 px-6 py-4">
+        <div class="max-w-6xl mx-auto">
+            <div class="double-bezel rounded-full px-6 py-3 flex items-center justify-between" style="backdrop-filter: blur(20px);">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-full bg-gradient-to-br from-sage to-espresso flex items-center justify-center">
+                        <svg class="w-5 h-5 text-cream" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                        </svg>
+                    </div>
+                    <span class="font-display font-bold text-xl text-espresso">TravelPass</span>
+                </div>
+
+                <div class="hidden md:flex items-center gap-8">
+                    <a href="#deals" class="text-sm text-espresso/70 hover:text-espresso fluid-transition">Deals</a>
+                    <a href="#destinations" class="text-sm text-espresso/70 hover:text-espresso fluid-transition">Destinations</a>
+                    <a href="#how-it-works" class="text-sm text-espresso/70 hover:text-espresso fluid-transition">How it Works</a>
+                </div>
+
+                <div class="flex items-center gap-3">
+                    <button class="magnetic-btn px-5 py-2.5 rounded-full bg-espresso text-cream text-sm font-medium flex items-center gap-2">
+                        <span>Sign In</span>
+                        <span class="btn-icon w-5 h-5 flex items-center justify-center">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"/>
+                            </svg>
+                        </span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="min-h-[100dvh] flex items-center pt-32 pb-20 px-6">
+        <div class="max-w-6xl mx-auto w-full">
+            <div class="grid md:grid-cols-2 gap-16 items-center">
+                <div class="space-y-8">
+                    <div class="fade-up">
+                        <span class="eyebrow-tag inline-flex items-center gap-2 px-4 py-2 rounded-full bg-sage/10 text-sage mb-6">
+                            <span class="w-1.5 h-1.5 rounded-full bg-sage"></span>
+                            Summer Collection 2026
+                        </span>
+                    </div>
+
+                    <h1 class="fade-up stagger-1 font-display text-5xl md:text-7xl font-bold text-espresso leading-[0.95] tracking-tight">
+                        Travel More,<br/>
+                        <span class="text-sage">Spend Less.</span>
+                    </h1>
+
+                    <p class="fade-up stagger-2 text-espresso/60 text-lg leading-relaxed max-w-md">
+                        Exclusive coupons for flights, hotels, and experiences. Save up to 60% on your next adventure.
+                    </p>
+
+                    <div class="fade-up stagger-3 flex flex-wrap gap-4">
+                        <button class="magnetic-btn px-8 py-4 rounded-full bg-espresso text-cream font-semibold flex items-center gap-3 shadow-lg shadow-espresso/20">
+                            <span>Explore Deals</span>
+                            <span class="btn-icon w-8 h-8 rounded-full bg-white/10 flex items-center justify-center">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"/>
+                                </svg>
+                            </span>
+                        </button>
+                        <button class="magnetic-btn px-8 py-4 rounded-full border border-espresso/20 text-espresso font-semibold">
+                            How It Works
+                        </button>
+                    </div>
+
+                    <div class="fade-up stagger-4 flex items-center gap-8 pt-4">
+                        <div>
+                            <p class="font-display text-3xl font-bold text-espresso">50K+</p>
+                            <p class="text-sm text-espresso/50">Active Coupons</p>
+                        </div>
+                        <div class="w-px h-12 bg-espresso/10"></div>
+                        <div>
+                            <p class="font-display text-3xl font-bold text-espresso">$2M+</p>
+                            <p class="text-sm text-espresso/50">Saved by Users</p>
+                        </div>
+                        <div class="w-px h-12 bg-espresso/10"></div>
+                        <div>
+                            <p class="font-display text-3xl font-bold text-espresso">120+</p>
+                            <p class="text-sm text-espresso/50">Countries</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="relative fade-up stagger-5">
+                    <div class="bento-grid">
+                        <div class="md:col-span-7 md:row-span-2 double-bezel rounded-[2rem] p-6 overflow-hidden relative">
+                            <img src="https://picsum.photos/seed/travel1/800/600" alt="Tropical beach resort" class="w-full h-full object-cover rounded-[calc(2rem-0.375rem)]" style="min-height: 400px;">
+                            <div class="absolute bottom-6 left-6 right-6">
+                                <div class="glass-card rounded-2xl p-4">
+                                    <div class="flex items-center justify-between">
+                                        <div>
+                                            <p class="font-semibold text-espresso">Bali Escape</p>
+                                            <p class="text-sm text-espresso/50">Hotel + Flight Package</p>
+                                        </div>
+                                        <div class="discount-badge px-3 py-1 rounded-full text-xs font-bold text-white">
+                                            -45%
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="md:col-span-5 md:row-span-1 double-bezel rounded-[2rem] p-5 flex flex-col justify-between float-animation" style="animation-delay: 0.5s;">
+                            <div>
+                                <span class="eyebrow-tag text-sage">Trending</span>
+                                <h3 class="font-display font-bold text-xl text-espresso mt-2">Japan Cherry Blossom</h3>
+                            </div>
+                            <div class="flex items-center justify-between mt-4">
+                                <span class="text-sm text-espresso/50">Limited time</span>
+                                <span class="flex items-center gap-1 text-sage font-semibold">
+                                    <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                                        <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
+                                    </svg>
+                                    Verified
+                                </span>
+                            </div>
+                        </div>
+
+                        <div class="md:col-span-5 md:row-span-1 double-bezel rounded-[2rem] p-5 float-animation" style="animation-delay: 1s;">
+                            <div class="flex items-center gap-4">
+                                <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-gold/20 to-gold/5 flex items-center justify-center">
+                                    <svg class="w-7 h-7 text-gold" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                                    </svg>
+                                </div>
+                                <div>
+                                    <p class="font-semibold text-espresso">Average Savings</p>
+                                    <p class="font-display text-2xl font-bold text-sage">$340</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Brands Section -->
+    <section class="py-20 px-6 border-y border-espresso/5">
+        <div class="max-w-6xl mx-auto">
+            <p class="text-center text-sm text-espresso/40 uppercase tracking-widest mb-10">Trusted Partners</p>
+            <div class="flex flex-wrap items-center justify-center gap-12 md:gap-20 opacity-40">
+                <span class="font-display text-2xl font-bold text-espresso">Marriott</span>
+                <span class="font-display text-2xl font-bold text-espresso">Booking.com</span>
+                <span class="font-display text-2xl font-bold text-espresso">Airbnb</span>
+                <span class="font-display text-2xl font-bold text-espresso">Expedia</span>
+                <span class="font-display text-2xl font-bold text-espresso">Hilton</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- Deals Section -->
+    <section id="deals" class="py-24 px-6">
+        <div class="max-w-6xl mx-auto">
+            <div class="flex flex-col md:flex-row md:items-end justify-between mb-16 gap-6">
+                <div>
+                    <span class="eyebrow-tag inline-flex items-center gap-2 px-3 py-1 rounded-full bg-sage/10 text-sage mb-4">
+                        Hot Deals
+                    </span>
+                    <h2 class="font-display text-4xl md:text-5xl font-bold text-espresso">Featured Coupons</h2>
+                </div>
+                <a href="#" class="inline-flex items-center gap-2 text-sage font-medium group">
+                    View all deals
+                    <svg class="w-4 h-4 group-hover:translate-x-1 fluid-transition" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"/>
+                    </svg>
+                </a>
+            </div>
+
+            <div class="grid md:grid-cols-3 gap-6">
+                <!-- Deal Card 1 -->
+                <div class="fade-up group">
+                    <div class="double-bezel rounded-[2rem] p-5 hover:shadow-xl hover:shadow-espresso/5 fluid-transition">
+                        <div class="relative rounded-2xl overflow-hidden mb-5">
+                            <img src="https://picsum.photos/seed/hotelpool/600/400" alt="Hotel pool" class="w-full h-48 object-cover group-hover:scale-105 fluid-transition">
+                            <div class="absolute top-4 left-4 discount-badge px-3 py-1 rounded-full text-xs font-bold text-white">
+                                40% OFF
+                            </div>
+                        </div>
+                        <div class="space-y-3">
+                            <span class="text-xs text-sage font-medium uppercase tracking-wider">Hotels</span>
+                            <h3 class="font-display text-xl font-bold text-espresso">Marriott Bonvoy</h3>
+                            <p class="text-sm text-espresso/50">Up to 40% off on luxury hotels worldwide. Valid through 2026.</p>
+                            <div class="flex items-center justify-between pt-2">
+                                <span class="text-xs text-espresso/40">1,234 claims</span>
+                                <button class="magnetic-btn px-5 py-2 rounded-full bg-espresso text-cream text-sm font-medium flex items-center gap-2">
+                                    Claim
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"/>
+                                    </svg>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Deal Card 2 -->
+                <div class="fade-up stagger-1 group">
+                    <div class="double-bezel rounded-[2rem] p-5 hover:shadow-xl hover:shadow-espresso/5 fluid-transition">
+                        <div class="relative rounded-2xl overflow-hidden mb-5">
+                            <img src="https://picsum.photos/seed/airport/600/400" alt="Airport terminal" class="w-full h-48 object-cover group-hover:scale-105 fluid-transition">
+                            <div class="absolute top-4 left-4 discount-badge px-3 py-1 rounded-full text-xs font-bold text-white">
+                                $100 OFF
+                            </div>
+                        </div>
+                        <div class="space-y-3">
+                            <span class="text-xs text-sage font-medium uppercase tracking-wider">Flights</span>
+                            <h3 class="font-display text-xl font-bold text-espresso">Emirates Airlines</h3>
+                            <p class="text-sm text-espresso/50">$100 off on flights booked to Dubai and Middle East.</p>
+                            <div class="flex items-center justify-between pt-2">
+                                <span class="text-xs text-espresso/40">892 claims</span>
+                                <button class="magnetic-btn px-5 py-2 rounded-full bg-espresso text-cream text-sm font-medium flex items-center gap-2">
+                                    Claim
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"/>
+                                    </svg>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Deal Card 3 -->
+                <div class="fade-up stagger-2 group">
+                    <div class="double-bezel rounded-[2rem] p-5 hover:shadow-xl hover:shadow-espresso/5 fluid-transition">
+                        <div class="relative rounded-2xl overflow-hidden mb-5">
+                            <img src="https://picsum.photos/seed/resort/600/400" alt="Resort view" class="w-full h-48 object-cover group-hover:scale-105 fluid-transition">
+                            <div class="absolute top-4 left-4 discount-badge px-3 py-1 rounded-full text-xs font-bold text-white">
+                                25% OFF
+                            </div>
+                        </div>
+                        <div class="space-y-3">
+                            <span class="text-xs text-sage font-medium uppercase tracking-wider">Resorts</span>
+                            <h3 class="font-display text-xl font-bold text-espresso">Hyatt Resorts</h3>
+                            <p class="text-sm text-espresso/50">25% off on all-inclusive resort bookings. Summer exclusive.</p>
+                            <div class="flex items-center justify-between pt-2">
+                                <span class="text-xs text-espresso/40">2,104 claims</span>
+                                <button class="magnetic-btn px-5 py-2 rounded-full bg-espresso text-cream text-sm font-medium flex items-center gap-2">
+                                    Claim
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"/>
+                                    </svg>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- How It Works Section -->
+    <section id="how-it-works" class="py-24 px-6 bg-espresso">
+        <div class="max-w-6xl mx-auto">
+            <div class="text-center mb-16">
+                <span class="eyebrow-tag inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 text-cream/70 mb-4">
+                    Simple Process
+                </span>
+                <h2 class="font-display text-4xl md:text-5xl font-bold text-cream">How It Works</h2>
+            </div>
+
+            <div class="grid md:grid-cols-3 gap-8">
+                <div class="fade-up text-center">
+                    <div class="double-bezel-dark rounded-[2rem] p-8 mb-6 inline-block">
+                        <div class="w-16 h-16 rounded-full bg-sage/20 flex items-center justify-center mx-auto">
+                            <svg class="w-8 h-8 text-sage" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+                            </svg>
+                        </div>
+                    </div>
+                    <span class="text-sage font-medium">01</span>
+                    <h3 class="font-display text-2xl font-bold text-cream mt-2 mb-3">Browse Coupons</h3>
+                    <p class="text-cream/50 leading-relaxed">Explore our curated collection of exclusive travel deals from top brands.</p>
+                </div>
+
+                <div class="fade-up stagger-1 text-center">
+                    <div class="double-bezel-dark rounded-[2rem] p-8 mb-6 inline-block">
+                        <div class="w-16 h-16 rounded-full bg-gold/20 flex items-center justify-center mx-auto">
+                            <svg class="w-8 h-8 text-gold" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M15 5v2m0 4v2m0 4v2M5 5a2 2 0 00-2 2v3a2 2 0 110 4v3a2 2 0 002 2h14a2 2 0 002-2v-3a2 2 0 110-4V7a2 2 0 00-2-2H5z"/>
+                            </svg>
+                        </div>
+                    </div>
+                    <span class="text-gold font-medium">02</span>
+                    <h3 class="font-display text-2xl font-bold text-cream mt-2 mb-3">Claim Code</h3>
+                    <p class="text-cream/50 leading-relaxed">Copy the unique coupon code with one click. No signup required.</p>
+                </div>
+
+                <div class="fade-up stagger-2 text-center">
+                    <div class="double-bezel-dark rounded-[2rem] p-8 mb-6 inline-block">
+                        <div class="w-16 h-16 rounded-full bg-white/10 flex items-center justify-center mx-auto">
+                            <svg class="w-8 h-8 text-cream" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"/>
+                            </svg>
+                        </div>
+                    </div>
+                    <span class="text-cream/70 font-medium">03</span>
+                    <h3 class="font-display text-2xl font-bold text-cream mt-2 mb-3">Save Big</h3>
+                    <p class="text-cream/50 leading-relaxed">Apply the code at checkout on the partner site and enjoy instant savings.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Popular Destinations Section -->
+    <section id="destinations" class="py-24 px-6">
+        <div class="max-w-6xl mx-auto">
+            <div class="flex flex-col md:flex-row md:items-end justify-between mb-16 gap-6">
+                <div>
+                    <span class="eyebrow-tag inline-flex items-center gap-2 px-3 py-1 rounded-full bg-sage/10 text-sage mb-4">
+                        Explore
+                    </span>
+                    <h2 class="font-display text-4xl md:text-5xl font-bold text-espresso">Popular Destinations</h2>
+                </div>
+            </div>
+
+            <div class="flex gap-6 overflow-x-auto scroll-container pb-6 md:grid md:grid-cols-4 md:overflow-visible">
+                <div class="fade-up min-w-[280px] md:min-w-0 group">
+                    <div class="double-bezel rounded-[2rem] p-4 fluid-transition group-hover:-translate-y-2">
+                        <div class="rounded-xl overflow-hidden mb-4">
+                            <img src="https://picsum.photos/seed/bali/400/300" alt="Bali temple" class="w-full h-40 object-cover group-hover:scale-105 fluid-transition">
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <h3 class="font-display font-bold text-espresso">Bali</h3>
+                                <p class="text-sm text-espresso/50">Indonesia</p>
+                            </div>
+                            <span class="text-sm font-medium text-sage">45 deals</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="fade-up stagger-1 min-w-[280px] md:min-w-0 group">
+                    <div class="double-bezel rounded-[2rem] p-4 fluid-transition group-hover:-translate-y-2">
+                        <div class="rounded-xl overflow-hidden mb-4">
+                            <img src="https://picsum.photos/seed/tokyo/400/300" alt="Tokyo street" class="w-full h-40 object-cover group-hover:scale-105 fluid-transition">
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <h3 class="font-display font-bold text-espresso">Tokyo</h3>
+                                <p class="text-sm text-espresso/50">Japan</p>
+                            </div>
+                            <span class="text-sm font-medium text-sage">62 deals</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="fade-up stagger-2 min-w-[280px] md:min-w-0 group">
+                    <div class="double-bezel rounded-[2rem] p-4 fluid-transition group-hover:-translate-y-2">
+                        <div class="rounded-xl overflow-hidden mb-4">
+                            <img src="https://picsum.photos/seed/paris/400/300" alt="Paris skyline" class="w-full h-40 object-cover group-hover:scale-105 fluid-transition">
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <h3 class="font-display font-bold text-espresso">Paris</h3>
+                                <p class="text-sm text-espresso/50">France</p>
+                            </div>
+                            <span class="text-sm font-medium text-sage">38 deals</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="fade-up stagger-3 min-w-[280px] md:min-w-0 group">
+                    <div class="double-bezel rounded-[2rem] p-4 fluid-transition group-hover:-translate-y-2">
+                        <div class="rounded-xl overflow-hidden mb-4">
+                            <img src="https://picsum.photos/seed/dubai/400/300" alt="Dubai skyline" class="w-full h-40 object-cover group-hover:scale-105 fluid-transition">
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <h3 class="font-display font-bold text-espresso">Dubai</h3>
+                                <p class="text-sm text-espresso/50">UAE</p>
+                            </div>
+                            <span class="text-sm font-medium text-sage">54 deals</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Newsletter Section -->
+    <section class="py-24 px-6">
+        <div class="max-w-4xl mx-auto">
+            <div class="double-bezel rounded-[2rem] p-10 md:p-16 text-center bg-gradient-to-br from-sage/5 to-gold/5">
+                <span class="eyebrow-tag inline-flex items-center gap-2 px-3 py-1 rounded-full bg-sage/10 text-sage mb-6">
+                    Newsletter
+                </span>
+                <h2 class="font-display text-3xl md:text-4xl font-bold text-espresso mb-4">Get Exclusive Deals</h2>
+                <p class="text-espresso/50 mb-8 max-w-md mx-auto">Subscribe to receive the best travel coupons delivered weekly to your inbox.</p>
+
+                <div class="flex flex-col sm:flex-row gap-4 max-w-lg mx-auto">
+                    <input type="email" placeholder="Enter your email" class="flex-1 px-6 py-4 rounded-full bg-white border border-espresso/10 focus:outline-none focus:border-sage fluid-transition">
+                    <button class="magnetic-btn px-8 py-4 rounded-full bg-espresso text-cream font-semibold flex items-center justify-center gap-2">
+                        Subscribe
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"/>
+                        </svg>
+                    </button>
+                </div>
+
+                <p class="text-xs text-espresso/30 mt-4">No spam, unsubscribe anytime.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="py-16 px-6 border-t border-espresso/5">
+        <div class="max-w-6xl mx-auto">
+            <div class="grid md:grid-cols-4 gap-12 mb-12">
+                <div class="md:col-span-1">
+                    <div class="flex items-center gap-3 mb-4">
+                        <div class="w-10 h-10 rounded-full bg-gradient-to-br from-sage to-espresso flex items-center justify-center">
+                            <svg class="w-5 h-5 text-cream" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                            </svg>
+                        </div>
+                        <span class="font-display font-bold text-xl text-espresso">TravelPass</span>
+                    </div>
+                    <p class="text-sm text-espresso/50 leading-relaxed">Premium travel coupons for smart travelers. Save on flights, hotels, and experiences worldwide.</p>
+                </div>
+
+                <div>
+                    <h4 class="font-semibold text-espresso mb-4">Company</h4>
+                    <ul class="space-y-3">
+                        <li><a href="#" class="text-sm text-espresso/50 hover:text-espresso fluid-transition">About Us</a></li>
+                        <li><a href="#" class="text-sm text-espresso/50 hover:text-espresso fluid-transition">Careers</a></li>
+                        <li><a href="#" class="text-sm text-espresso/50 hover:text-espresso fluid-transition">Press</a></li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h4 class="font-semibold text-espresso mb-4">Support</h4>
+                    <ul class="space-y-3">
+                        <li><a href="#" class="text-sm text-espresso/50 hover:text-espresso fluid-transition">Help Center</a></li>
+                        <li><a href="#" class="text-sm text-espresso/50 hover:text-espresso fluid-transition">Contact</a></li>
+                        <li><a href="#" class="text-sm text-espresso/50 hover:text-espresso fluid-transition">FAQ</a></li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h4 class="font-semibold text-espresso mb-4">Legal</h4>
+                    <ul class="space-y-3">
+                        <li><a href="#" class="text-sm text-espresso/50 hover:text-espresso fluid-transition">Privacy Policy</a></li>
+                        <li><a href="#" class="text-sm text-espresso/50 hover:text-espresso fluid-transition">Terms of Service</a></li>
+                        <li><a href="#" class="text-sm text-espresso/50 hover:text-espresso fluid-transition">Cookie Policy</a></li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="flex flex-col md:flex-row items-center justify-between pt-8 border-t border-espresso/5">
+                <p class="text-sm text-espresso/40">2026 TravelPass. All rights reserved.</p>
+                <div class="flex items-center gap-4 mt-4 md:mt-0">
+                    <a href="#" class="w-10 h-10 rounded-full bg-espresso/5 flex items-center justify-center hover:bg-espresso/10 fluid-transition">
+                        <svg class="w-5 h-5 text-espresso/60" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/>
+                        </svg>
+                    </a>
+                    <a href="#" class="w-10 h-10 rounded-full bg-espresso/5 flex items-center justify-center hover:bg-espresso/10 fluid-transition">
+                        <svg class="w-5 h-5 text-espresso/60" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M23.953 4.57a10 10 0 01-2.825.775 4.958 4.958 0 002.163-2.723c-.951.555-2.005.959-3.127 1.184a4.92 4.92 0 00-8.384 4.482C7.69 8.095 4.067 6.13 1.64 3.162a4.822 4.822 0 00-.666 2.475c0 1.71.87 3.213 2.188 4.096a4.904 4.904 0 01-2.228-.616v.06a4.923 4.923 0 003.946 4.827 4.996 4.996 0 01-2.212.085 4.936 4.936 0 004.604 3.417 9.867 9.867 0 01-6.102 2.105c-.39 0-.779-.023-1.17-.067a13.995 13.995 0 007.557 2.209c9.053 0 13.998-7.496 13.998-13.985 0-.21 0-.42-.015-.63A9.935 9.935 0 0024 4.59z"/>
+                        </svg>
+                    </a>
+                    <a href="#" class="w-10 h-10 rounded-full bg-espresso/5 flex items-center justify-center hover:bg-espresso/10 fluid-transition">
+                        <svg class="w-5 h-5 text-espresso/60" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M12 0C5.374 0 0 5.373 0 12c0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23A11.509 11.509 0 0112 5.803c1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576C20.566 21.797 24 17.3 24 12c0-6.627-5.373-12-12-12z"/>
+                        </svg>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: '0px 0px -50px 0px'
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                }
+            });
+        }, observerOptions);
+
+        document.querySelectorAll('.fade-up').forEach(el => {
+            observer.observe(el);
+        });
+
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function(e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({ behavior: 'smooth' });
+                }
+            });
+        });
+    </script>
+</body>
+</html>
